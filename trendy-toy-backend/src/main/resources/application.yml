@@ -1,0 +1,21 @@
+server:
+  port: 8080 # 后端服务运行在 8080 端口
+
+spring:
+  datasource:
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    # 这里的密码 123456 对应你之前设置的本地 MySQL 密码
+    url: jdbc:mysql://localhost:3306/trendy_toy_market?useUnicode=true&characterEncoding=UTF-8&serverTimezone=Asia/Shanghai
+    username: root
+    password: 123456
+  
+  # Redis 配置 (为后续高并发推送做准备)
+  data:
+    redis:
+      host: localhost
+      port: 6379
+
+mybatis-plus:
+  configuration:
+    map-underscore-to-camel-case: true # 开启驼峰命名自动映射
+    log-impl: org.apache.ibatis.logging.stdout.StdOutImpl # 在控制台打印 SQL，方便调试
