@@ -1,17 +1,17 @@
 import { createRouter, createWebHistory } from 'vue-router'
 
 const routes = [
-  // 🌟 1. 全新的个性化推荐首页
+  // 🌟 修改：默认首页设为全部商品页
   { 
     path: '/', 
-    name: 'RecommendHome', 
-    component: () => import('../views/RecommendHome.vue') 
-  },
-  // 🌟 2. 你原来做好的、非常完美的全部商品页
-  { 
-    path: '/explore', 
     name: 'Explore', 
     component: () => import('../views/Home.vue') 
+  },
+  // 🌟 修改：猜你喜欢移到独立路由
+  { 
+    path: '/recommend', 
+    name: 'RecommendHome', 
+    component: () => import('../views/RecommendHome.vue') 
   },
   { 
     path: '/item/:id', 

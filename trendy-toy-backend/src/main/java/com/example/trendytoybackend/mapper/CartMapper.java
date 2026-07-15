@@ -8,10 +8,12 @@ import org.apache.ibatis.annotations.Select;
 import java.util.List;
 import java.util.Map;
 
+/**
+ * 购物车数据持久层接口
+ */
 @Mapper
 public interface CartMapper extends BaseMapper<Cart> {
 
-    // 🌟 核心亮点：联表查询！将购物车表(c)和商品表(t)连接，直接返回前端需要的所有渲染数据
     @Select("SELECT c.id as cartId, c.item_id as itemId, c.quantity, " +
             "t.name, t.current_price as price, t.image_url as imageUrl, t.ip_series as ipSeries " +
             "FROM biz_cart c JOIN biz_toy_item t ON c.item_id = t.id " +

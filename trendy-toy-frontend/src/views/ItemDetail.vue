@@ -1,459 +1,472 @@
 <template>
   <div class="detail-container">
     <header class="main-header">
-      <div class="logo" @click="router.push('/')">
-        TrendyToy <span>跨境潮玩商城</span>
-      </div>
-      
-      <div class="search-box">
-        <el-input 
-          v-model="searchQuery" 
-          placeholder="搜点什么？按回车返回首页搜索..." 
-          size="large" 
-          clearable
-          @keyup.enter="router.push('/')"
-        >
-          <template #append>
-            <el-button @click="router.push('/')"><el-icon><Search /></el-icon></el-button>
-          </template>
-        </el-input>
-      </div>
-
-      <div class="user-actions">
-        <el-button 
-          v-if="currentUserRole === 'ADMIN'" 
-          type="danger" 
-          effect="dark"
-          class="admin-btn"
-          @click="openNewTab('/admin')" 
-        >
-          📊 控制台大屏
-        </el-button>
-
-        <el-button text class="action-item" @click="openCartDrawer">
-          <el-icon><ShoppingCart /></el-icon> 购物车
-        </el-button>
-        <el-button text class="action-item"><el-icon><Star /></el-icon> 收藏</el-button>
-        <el-divider direction="vertical" />
-        
-        <el-dropdown trigger="click" v-if="currentUserId">
-          <span class="user-dropdown">
-            <el-avatar :size="32" src="https://cube.elemecdn.com/3/7c/3ea6beec64369c2642b92c6726f1epng.png" />
-            <span class="username">{{ currentUsername }}</span>
-            <el-tag size="small" :type="currentUserRole === 'ADMIN' ? 'danger' : (currentUserRole === 'SELLER' ? 'warning' : 'info')">
-              {{ currentUserRole === 'ADMIN' ? '管理员' : (currentUserRole === 'SELLER' ? '商家' : '买家') }}
-            </el-tag>
-          </span>
-          <template #dropdown>
-            <el-dropdown-menu>
-              <el-dropdown-item @click="goToProfile">个人中心 & 我的订单</el-dropdown-item>
-              <el-dropdown-item @click="logout">退出登录</el-dropdown-item>
-            </el-dropdown-menu>
-          </template>
-        </el-dropdown>
-        
-        <el-button v-else type="primary" round size="default" @click="router.push('/login')">
-          登录 / 注册
-        </el-button>
+      <div class="header-content">
+        <div class="brand-zone" @click="router.push('/')">
+          <span class="logo-text">TrendyToy</span>
+          <span class="slogan">漫游内心幻想 · 收集每一份热爱</span>
+        </div>
+        <div class="user-actions">
+          <el-button text class="nav-btn" @click="router.push('/')">探索宇宙</el-button>
+          <el-button text class="nav-btn" @click="router.push('/recommend')">灵感共鸣</el-button>
+          <el-divider direction="vertical" class="divider-glass" />
+          <el-button v-if="currentUserRole === 'ADMIN'" type="danger" round class="admin-btn" @click="openNewTab('/admin')">
+            <el-icon><DataLine /></el-icon> 指挥中心
+          </el-button>
+          <el-button circle class="icon-btn" @click="openCartDrawer"><el-icon><ShoppingCart /></el-icon></el-button>
+          <el-button circle class="icon-btn" @click="router.push('/profile')"><el-icon><Star /></el-icon></el-button>
+          <el-dropdown trigger="click" v-if="currentUserId">
+            <div class="user-avatar-wrap"><img src="https://cube.elemecdn.com/3/7c/3ea6beec64369c2642b92c6726f1epng.png" class="trendy-avatar"></div>
+            <template #dropdown>
+              <el-dropdown-menu class="custom-dropdown">
+                <div class="dropdown-header"><strong>{{ currentUsername }}</strong><span class="role-badge">{{ currentUserRole === 'ADMIN' ? '造梦师(Admin)' : '漫游者(User)' }}</span></div>
+                <el-dropdown-item @click="router.push('/profile')">我的数字资产</el-dropdown-item>
+                <el-dropdown-item @click="logout" divided style="color: #ff4d4f;">脱离当前位面 (退出)</el-dropdown-item>
+              </el-dropdown-menu>
+            </template>
+          </el-dropdown>
+          <el-button v-else round class="login-btn" @click="router.push('/login')">登入幻境</el-button>
+        </div>
       </div>
     </header>
 
     <div class="main-content" v-if="toy">
-      <div class="product-intro">
+      <div class="product-intro trendy-panel">
         <div class="image-preview">
           <el-image :src="toy.imageUrl" fit="cover" class="main-img" />
         </div>
         
         <div class="item-info">
           <h1 class="title">{{ toy.name }}</h1>
-          <p class="ip-tag">所属品牌/IP：<el-tag effect="dark" type="danger">{{ toy.ipSeries }}</el-tag></p>
+          <p class="ip-tag">源自维度：<el-tag effect="dark" round color="#7b2cbf" style="border:none;">{{ toy.ipSeries }}</el-tag></p>
           
           <div class="price-panel">
             <div class="price-row">
-              <span class="label">二手特惠价</span>
-              <span class="current-price">￥{{ toy.currentPrice }}</span>
+              <span class="label">时空折算价</span>
+              <span class="current-price"><span class="currency">￥</span>{{ toy.currentPrice }}</span>
             </div>
             <div class="price-row" v-if="toy.issuePrice > toy.currentPrice">
               <span class="label">官方发售价</span>
               <span class="old-price">￥{{ toy.issuePrice }}</span>
             </div>
             <div class="sales-info">
-              <span>物流：亚马逊海外直邮</span> | <span>保障：假一赔十</span>
+              <span>✈️ 亚马逊海外位面直邮</span> | <span>🛡️ 灵感保真验证</span>
             </div>
           </div>
 
           <div class="action-panel">
-            <el-button type="warning" size="large" class="buy-btn" @click="addToCart">加入购物车</el-button>
-            <el-button type="danger" size="large" class="buy-btn" @click="handleBuyNow">立即购买</el-button>
+            <el-button class="buy-btn cart-add-btn" @click="addToCart">存入储备库</el-button>
+            <el-button class="buy-btn buy-now-btn" @click="handleBuyNow">立即唤醒购买</el-button>
             
-            <el-button 
-              :type="isFavorited ? 'warning' : 'default'" 
-              size="large" 
-              plain 
-              @click="toggleFavorite"
-              style="margin-left: 15px; width: 120px;"
-            >
-              <el-icon style="margin-right: 5px;">
-                <StarFilled v-if="isFavorited" />
-                <Star v-else />
-              </el-icon>
-              {{ isFavorited ? '已收藏' : '加入收藏' }}
+            <el-button :class="['fav-btn', isFavorited ? 'active-fav' : '']" plain @click="toggleFavorite">
+              <el-icon style="margin-right: 5px;"><StarFilled v-if="isFavorited" /><Star v-else /></el-icon>
+              {{ isFavorited ? '已共鸣' : '建立共鸣(收藏)' }}
             </el-button>
           </div>
         </div>
       </div>
 
-      <div class="product-details">
+      <div class="product-details trendy-panel">
         <el-tabs v-model="activeTab" class="custom-tabs">
-          <el-tab-pane label="商品详情" name="details">
-            <div class="desc-content">{{ toy.description || '该商品暂无详细描述。' }}</div>
+          <el-tab-pane label="档案解密 (详情)" name="details">
+            <div class="desc-content">{{ toy.description || '该物品的档案暂未完全解密。' }}</div>
           </el-tab-pane>
-          <el-tab-pane :label="`买家评价 (${commentList.length})`" name="reviews">
+          <el-tab-pane :label="`漫游者日志 (${commentList.length})`" name="reviews">
             <div v-if="commentList.length > 0" class="review-list">
               <div v-for="comment in commentList" :key="comment.id" class="review-item">
                 <div class="review-header">
-                  <el-avatar :size="32" src="https://cube.elemecdn.com/3/7c/3ea6beec64369c2642b92c6726f1epng.png" />
-                  <span class="reviewer-name">亚马逊买家 ID: {{ comment.userId }}</span>
-                  <el-rate v-model="comment.rating" disabled show-score text-color="#ff9900" />
+                  <el-avatar :size="36" src="https://cube.elemecdn.com/3/7c/3ea6beec64369c2642b92c6726f1epng.png" />
+                  <span class="reviewer-name">节点漫游者: {{ comment.userId }}</span>
+                  <el-rate v-model="comment.rating" disabled show-score text-color="#f72585" />
                   <span class="review-time">{{ new Date(comment.commentTime).toLocaleDateString() }}</span>
                 </div>
                 <div class="review-content">{{ comment.reviewText }}</div>
                 <el-divider border-style="dashed" />
               </div>
             </div>
-            <el-empty v-else description="这件潮玩太神秘了，暂时还没有买家留下评价哦~" />
+            <el-empty v-else description="暂无其他漫游者留下日志..." />
           </el-tab-pane>
         </el-tabs>
       </div>
 
-      <div class="recommend-section">
+      <div class="recommend-section trendy-panel">
         <h3 class="section-title">
-          <el-icon color="#ff5000" style="margin-right: 5px;"><MagicStick /></el-icon> 
-          猜你喜欢 (看了该商品的用户还看了)
+          <el-icon color="#f72585" style="margin-right: 8px;"><MagicStick /></el-icon> 
+          时空相似链路 (猜你喜欢)
         </h3>
-        <el-row :gutter="20" v-if="recommendList.length > 0">
+        <el-row :gutter="24" v-if="recommendList.length > 0">
           <el-col :span="4" v-for="rec in recommendList" :key="rec.id">
-            <el-card shadow="hover" class="rec-card" @click="goToDetail(rec.id)" :body-style="{ padding: '10px' }">
+            <div class="trendy-card mini-card" @click="goToDetail(rec.id)">
               <el-image :src="rec.imageUrl" class="rec-img" fit="cover" lazy />
               <div class="rec-info">
                 <p class="rec-title" :title="rec.name">{{ rec.name }}</p>
                 <p class="rec-price">￥{{ rec.currentPrice }}</p>
               </div>
-            </el-card>
+            </div>
           </el-col>
         </el-row>
-        <el-empty v-else description="算法引擎还在学习中，暂无相似推荐哦~" />
+        <el-empty v-else description="算法引擎还在深度演算中..." />
       </div>
-
     </div>
 
-    <el-drawer v-model="cartVisible" title="🛒 我的购物车" size="420px" :with-header="true">
+    <footer class="mall-footer">
+      <div class="footer-content">
+        <div class="footer-section"><h4>TrendyToy 跨境潮玩</h4><p>打破现实边界，用数据为你精准捕捉心动潮玩。年轻人的第一家潮玩阵地。</p></div>
+        <div class="footer-section"><h4>服务保障</h4><p>🛡️ 100% 正品保证</p><p>✈️ 极速海外直邮</p><p>🔄 7天无理由退换</p></div>
+        <div class="footer-section"><h4>联系与合作</h4><p>商务邮箱：bd@trendytoy.com</p><p>客服热线：400-888-8888</p></div>
+      </div>
+      <div class="footer-bottom"><p>Copyright © 2026 TrendyToy All Rights Reserved. | 潮玩电子商务有限公司</p></div>
+    </footer>
+
+    <el-backtop :right="50" :bottom="100" class="trendy-backtop" />
+
+    <el-drawer v-model="cartVisible" title="🛒 灵感储备库" size="420px" :with-header="true">
       <div v-if="cartList.length > 0" class="cart-items-wrapper">
         <div v-for="item in cartList" :key="item.cartId" class="cart-item">
           <el-image :src="item.imageUrl" fit="cover" class="cart-img" />
           <div class="cart-item-info">
             <div class="cart-item-name" :title="item.name">{{ item.name }}</div>
-            <div class="cart-item-price">￥{{ item.price }} <span style="color:#999;font-size:12px;margin-left:8px;">x {{ item.quantity }}</span></div>
+            <div class="cart-item-price">￥{{ item.price }} <span class="qty">x {{ item.quantity }}</span></div>
           </div>
           <el-button type="danger" circle size="small" icon="Delete" plain @click="removeCartItem(item.cartId)" />
         </div>
       </div>
-      <el-empty v-else description="购物车空空如也，快去挑点宝贝吧~" />
-      
+      <el-empty v-else description="储备库空空如也，快去挑点宝贝吧~" />
       <template #footer>
         <div class="cart-footer">
-          <div class="total-box">
-            <span style="font-size: 14px; color: #666;">合计：</span>
-            <span class="total-price">￥{{ cartTotal.toFixed(2) }}</span>
-          </div>
-          <el-button type="danger" size="large" @click="handleCheckout" class="checkout-btn">
-            去结算 ({{ cartList.length }}件)
-          </el-button>
+          <div class="total-box"><span>合计：</span><span class="total-price">￥{{ cartTotal.toFixed(2) }}</span></div>
+          <el-button class="checkout-btn" @click="handleCheckout">唤醒交易 ({{ cartList.length }}件)</el-button>
         </div>
       </template>
     </el-drawer>
-
   </div>
 </template>
 
 <script setup>
 import { ref, computed, onMounted, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-import axios from 'axios'
-// 🌟 核心修复点：将多行 import 合并为一行，绝不重复声明
-import { Search, ShoppingCart, Star, StarFilled, MagicStick, Delete, ArrowLeft, Check, DocumentChecked } from '@element-plus/icons-vue'
+import { 
+  checkFavorite, 
+  toggleFavorite as apiToggleFavorite, 
+  getCartList, 
+  addToCart as apiAddToCart, 
+  deleteCartItem, 
+  checkoutCart, 
+  getToyDetail, 
+  getSimilarRecommend, 
+  getToyComments, 
+  recordUserBehavior 
+} from '@/api'
+import { ShoppingCart, Star, StarFilled, MagicStick, Delete, DataLine } from '@element-plus/icons-vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
-
-// 🌟 新增：收藏状态变量
-const isFavorited = ref(false)
-
-// 🌟 新增：检查当前商品是否被收藏
-const checkFavoriteStatus = async () => {
-  if (!currentUserId.value || !toy.value) return
-  try {
-    const res = await axios.get('http://localhost:8080/api/favorite/check', {
-      params: { userId: currentUserId.value, itemId: toy.value.id }
-    })
-    isFavorited.value = res.data
-  } catch (e) {
-    console.error('获取收藏状态失败')
-  }
-}
-
-// 🌟 新增：点击切换收藏
-const toggleFavorite = async () => {
-  if (!currentUserId.value) {
-    ElMessage.warning('请先登录后再收藏哦！')
-    router.push('/login')
-    return
-  }
-  try {
-    const res = await axios.post(`http://localhost:8080/api/favorite/toggle?userId=${currentUserId.value}&itemId=${toy.value.id}`)
-    ElMessage.success(res.data)
-    isFavorited.value = !isFavorited.value // 切换前端按钮状态
-    
-    // 埋点：记录一次收藏行为 (behaviorType = 2)
-    axios.post('http://localhost:8080/api/behavior/record', {
-      userId: currentUserId.value,
-      itemId: toy.value.id,
-      behaviorType: 2 // 1是浏览，2是收藏
-    }).catch(()=>{})
-    
-  } catch (error) {
-    ElMessage.error('操作失败，请重试！')
-  }
-}
-
-// 🌟 别忘了在原本拉取商品详情的最后，调用一下 check 函数！
-const fetchToyDetail = async () => {
-  // ... (你原来的请求代码)
-  // 请求成功并在 toy.value 赋值后，加上这句：
-  checkFavoriteStatus() 
-}
 
 const route = useRoute()
 const router = useRouter()
 
-// 🌟 全局 Header 状态
-const searchQuery = ref('')
 const userStr = localStorage.getItem('currentUser')
 const currentUser = userStr ? JSON.parse(userStr) : null
 const currentUserId = ref(currentUser ? currentUser.id : null)
 const currentUsername = ref(currentUser ? currentUser.username : '')
 const currentUserRole = ref(currentUser ? currentUser.role : 'USER')
 
-// 🌟 购物车状态
+const isFavorited = ref(false)
 const cartVisible = ref(false)
 const cartList = ref([])
-
-// 🌟 商品详情状态
 const toy = ref(null)
 const activeTab = ref('details')
 const recommendList = ref([]) 
 const commentList = ref([])   
 
-// ================== 购物车逻辑 ==================
-const cartTotal = computed(() => {
-  return cartList.value.reduce((sum, item) => sum + (item.price * item.quantity), 0)
-})
+const cartTotal = computed(() => cartList.value.reduce((sum, item) => sum + (item.price * item.quantity), 0))
 
-const openCartDrawer = async () => {
-  if (!currentUserId.value) {
-    ElMessage.warning('请先登录查看购物车！')
+/**
+ * 校验当前用户对商品的收藏状态
+ */
+const checkFavoriteStatus = async () => {
+  if (!currentUserId.value || !toy.value) return
+  try {
+    const res = await checkFavorite({ userId: currentUserId.value, itemId: toy.value.id })
+    isFavorited.value = res
+  } catch (e) {
+    console.error(e)
+  }
+}
+
+/**
+ * 切换收藏状态，并异步记录用户兴趣收藏行为埋点 (behaviorType: 2)
+ */
+const toggleFavorite = async () => {
+  if (!currentUserId.value) { 
+    ElMessage.warning('请先登录后再收藏')
     router.push('/login')
-    return
+    return 
+  }
+  try {
+    const res = await apiToggleFavorite({ userId: currentUserId.value, itemId: toy.value.id })
+    ElMessage.success(res)
+    isFavorited.value = !isFavorited.value
+    
+    // 异步静默埋点
+    recordUserBehavior({ userId: currentUserId.value, itemId: toy.value.id, behaviorType: 2 }).catch(() => {})
+  } catch (error) { 
+    console.error(error)
+  }
+}
+
+/**
+ * 打开购物车侧边栏
+ */
+const openCartDrawer = async () => {
+  if (!currentUserId.value) { 
+    ElMessage.warning('请登录以查看购物车')
+    router.push('/login')
+    return 
   }
   cartVisible.value = true
   fetchCartList()
 }
 
-const fetchCartList = async () => {
-  try {
-    const res = await axios.get(`http://localhost:8080/api/cart/list/${currentUserId.value}`)
-    cartList.value = res.data || []
-  } catch (error) { console.error('获取购物车失败', error) }
-}
-
-const addToCart = async () => {
-  if (!currentUserId.value) {
-    ElMessage.warning('哎呀，请先登录才能加入购物车哦！')
-    router.push('/login')
-    return
-  }
-  try {
-    const res = await axios.post('http://localhost:8080/api/cart/add', {
-      userId: currentUserId.value,
-      itemId: toy.value.id,
-      quantity: 1
-    })
-    ElMessage.success(res.data || '✅ 成功加入购物车！')
-    // 如果抽屉是开着的，顺便刷新一下
-    if(cartVisible.value) fetchCartList()
+/**
+ * 拉取购物车项明细
+ */
+const fetchCartList = async () => { 
+  try { 
+    const res = await getCartList(currentUserId.value)
+    cartList.value = res || [] 
   } catch (error) {
-    ElMessage.error('网络请求失败，请检查后端服务！')
+    console.error(error)
+  } 
+}
+
+/**
+ * 添加商品至购物车中
+ */
+const addToCart = async () => {
+  if (!currentUserId.value) { 
+    ElMessage.warning('请登录以添加商品')
+    router.push('/login')
+    return 
+  }
+  try {
+    const res = await apiAddToCart({ userId: currentUserId.value, itemId: toy.value.id, quantity: 1 })
+    ElMessage.success(res || '已添加至购物车')
+    if (cartVisible.value) fetchCartList()
+  } catch (error) {
+    console.error(error)
   }
 }
 
-const removeCartItem = async (cartId) => {
-  try {
-    await axios.delete(`http://localhost:8080/api/cart/remove/${cartId}`)
-    ElMessage.success('已移除')
+/**
+ * 从购物车中移除单项商品关联
+ */
+const removeCartItem = async (cartId) => { 
+  try { 
+    await deleteCartItem(cartId)
     fetchCartList() 
-  } catch (error) { ElMessage.error('移除失败') }
+  } catch (error) {
+    console.error(error)
+  } 
 }
 
-// 🌟 修复点 1：将详情页的去结算，换成真正对接后端的支付接口
+/**
+ * 购物车合并结算
+ */
 const handleCheckout = () => {
   if (cartList.value.length === 0) return
-  ElMessageBox.confirm(
-    `您的订单总金额为 ￥${cartTotal.value.toFixed(2)}，确认支付吗？`,
-    '微信安全支付',
-    { confirmButtonText: '确认支付', cancelButtonText: '取消', type: 'warning' }
-  ).then(async () => {
+  ElMessageBox.confirm(`订单总金额 ￥${cartTotal.value.toFixed(2)}，确认支付？`, '安全支付', { type: 'warning' }).then(async () => {
     try {
-      const res = await axios.post(`http://localhost:8080/api/order/checkout/${currentUserId.value}`)
-      if (typeof res.data === 'string' && res.data.includes('失败')) {
-        ElMessage.error(res.data)
-      } else {
-        ElMessage.success('🎉 支付成功！真实交易订单已生成！')
+      const res = await checkoutCart(currentUserId.value)
+      if (typeof res === 'string' && res.includes('失败')) {
+        ElMessage.error(res)
+      } else { 
+        ElMessage.success('支付成功')
         cartVisible.value = false
-        setTimeout(() => {
-          router.push('/profile')
-        }, 1000)
+        setTimeout(() => { 
+          router.push('/profile') 
+        }, 1000) 
       }
     } catch (error) {
-      ElMessage.error('支付请求失败，请检查后端网络！')
+      console.error(error)
     }
   }).catch(() => {})
 }
 
-// 🌟 修复点 2：新增“立即购买”绝杀逻辑
+/**
+ * 立即购买：快捷添加至购物车并唤醒结算逻辑
+ */
 const handleBuyNow = async () => {
-  if (!currentUserId.value) {
-    ElMessage.warning('请先登录再购买哦！')
+  if (!currentUserId.value) { 
+    ElMessage.warning('请登录后购买')
     router.push('/login')
-    return
+    return 
   }
   try {
-    // 1. 系统默默把它加进购物车
-    await axios.post('http://localhost:8080/api/cart/add', {
-      userId: currentUserId.value,
-      itemId: toy.value.id,
-      quantity: 1
-    })
-    // 2. 瞬间刷新购物车数据
+    await apiAddToCart({ userId: currentUserId.value, itemId: toy.value.id, quantity: 1 })
     await fetchCartList()
-    // 3. 直接拉起结算收银台！
     handleCheckout()
   } catch (error) {
-    ElMessage.error('系统繁忙，购买失败！')
+    console.error(error)
   }
 }
 
-// ================== 详情与全局逻辑 ==================
+/**
+ * 初始化整页数据，合并异步流程
+ * @param {number} id 商品主键ID
+ */
 const loadPageData = async (id) => {
   try {
-    const resDetail = await axios.get(`http://localhost:8080/api/toy/detail?id=${id}`)
-    toy.value = resDetail.data
-    const resRec = await axios.get(`http://localhost:8080/api/toy/recommend/similar?itemId=${id}`)
-    recommendList.value = resRec.data
-    const resComments = await axios.get(`http://localhost:8080/api/toy/comments?itemId=${id}`)
-    commentList.value = resComments.data || []
+    const resDetail = await getToyDetail(id)
+    toy.value = resDetail
     
-    // 🌟 在数据加载完毕后，检查是否已收藏
+    const resRec = await getSimilarRecommend(id)
+    recommendList.value = resRec
+    
+    const resComments = await getToyComments(id)
+    commentList.value = resComments || []
+    
     checkFavoriteStatus()
-  } catch (error) { console.error('数据加载失败', error) }
+  } catch (error) {
+    console.error(error)
+  }
 }
 
-const openNewTab = (path) => {
-  const routeUrl = router.resolve({ path: path })
-  window.open(routeUrl.href, '_blank')
+const openNewTab = (path) => window.open(router.resolve({ path: path }).href, '_blank')
+
+/**
+ * 触发推荐商品跳转，并静默上报浏览埋点
+ */
+const goToDetail = (id) => {
+  if (currentUserId.value) {
+    recordUserBehavior({ userId: currentUserId.value, itemId: id, behaviorType: 1 }).catch(() => {})
+  }
+  openNewTab(`/item/${id}`)
 }
 
-const goToDetail = (id) => openNewTab(`/item/${id}`)
+const logout = () => { 
+  localStorage.removeItem('currentUser')
+  window.location.reload() 
+}
 
-const goToProfile = () => router.push('/profile')
-
-const logout = () => { localStorage.removeItem('currentUser'); window.location.reload() }
-
-watch(() => route.params.id, (newId) => {
-  if (newId) {
+watch(() => route.params.id, (newId) => { 
+  if (newId) { 
     window.scrollTo({ top: 0, behavior: 'smooth' })
     loadPageData(newId)
-    activeTab.value = 'details'
+    activeTab.value = 'details' 
   }
 })
 
-onMounted(() => {
-  loadPageData(route.params.id)
-})
+onMounted(() => loadPageData(route.params.id))
 </script>
 
 <style scoped>
-.detail-container { background-color: #f4f4f4; min-height: 100vh; padding-bottom: 50px; }
-
-/* 复用 Header 样式 */
-.main-header { display: flex; align-items: center; justify-content: space-between; padding: 15px 40px; background: #fff; box-shadow: 0 2px 12px rgba(0,0,0,0.04); position: sticky; top: 0; z-index: 1000; margin-bottom: 20px;}
-.logo { font-size: 22px; font-weight: 900; color: #ff5000; cursor: pointer; letter-spacing: 1px; }
-.logo span { font-size: 13px; color: #666; font-weight: normal; margin-left: 5px; border-left: 1px solid #ccc; padding-left: 8px; }
-.search-box { flex: 1; max-width: 550px; margin: 0 40px; }
-:deep(.el-input-group__append) { background-color: #ff5000; color: #fff; border-color: #ff5000; border-radius: 0 20px 20px 0; }
-:deep(.el-input__wrapper) { border-radius: 20px 0 0 20px; box-shadow: 0 0 0 1px #dcdfe6 inset !important; }
+.detail-container { 
+  background-color: #f8f9fa; 
+  background-image: 
+    linear-gradient(rgba(247, 37, 133, 0.04) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(247, 37, 133, 0.04) 1px, transparent 1px),
+    radial-gradient(at 0% 0%, rgba(247, 37, 133, 0.12) 0px, transparent 50%),
+    radial-gradient(at 100% 0%, rgba(123, 44, 191, 0.12) 0px, transparent 50%),
+    radial-gradient(at 100% 100%, rgba(255, 158, 0, 0.12) 0px, transparent 50%);
+  background-size: 40px 40px, 40px 40px, 100% 100%, 100% 100%, 100% 100%;
+  background-attachment: fixed;
+  min-height: 100vh; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; display: flex; flex-direction: column; 
+}
+.main-header { 
+  position: sticky; 
+  top: 0; 
+  z-index: 1000; 
+  background: rgba(255, 255, 255, 0.25); 
+  backdrop-filter: blur(20px); 
+  -webkit-backdrop-filter: blur(20px); 
+  border-bottom: 1px solid rgba(255,255,255,0.4); 
+  box-shadow: 0 4px 30px rgba(0, 0, 0, 0.03); 
+}
+.header-content { max-width: 1440px; margin: 0 auto; display: flex; align-items: center; justify-content: space-between; padding: 12px 20px; }
+.brand-zone { display: flex; align-items: baseline; cursor: pointer; }
+.logo-text { font-size: 28px; font-weight: 900; background: linear-gradient(135deg, #7b2cbf, #f72585, #ff9e00); -webkit-background-clip: text; -webkit-text-fill-color: transparent; letter-spacing: -0.5px; }
+.slogan { font-size: 13px; color: #9a9a9a; font-weight: 600; margin-left: 15px; letter-spacing: 2px; }
 .user-actions { display: flex; align-items: center; gap: 10px; }
-.action-item { font-size: 14px; color: #444; }
-.admin-btn { font-weight: bold; animation: pulse 2s infinite; background: linear-gradient(135deg, #ff4d4f, #f5222d); border: none; }
-@keyframes pulse { 0% { box-shadow: 0 0 0 0 rgba(245, 34, 45, 0.4); } 70% { box-shadow: 0 0 0 10px rgba(245, 34, 45, 0); } 100% { box-shadow: 0 0 0 0 rgba(245, 34, 45, 0); } }
-.user-dropdown { display: flex; align-items: center; gap: 8px; cursor: pointer; outline: none; padding: 4px 8px; border-radius: 20px; transition: background 0.3s; }
-.user-dropdown:hover { background: #f5f5f5; }
-.username { font-weight: bold; color: #333; font-size: 14px; max-width: 90px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.nav-btn { font-size: 15px; font-weight: 600; color: #555; }
+.nav-btn:hover { color: #7b2cbf; background: transparent; }
+.divider-glass { border-color: rgba(0,0,0,0.1); height: 20px; margin: 0 10px; }
+.icon-btn { border: none; background: #f0f2f5; color: #555; font-size: 16px; transition: 0.3s; }
+.icon-btn:hover { background: #e0e3e7; color: #f72585; transform: translateY(-2px); }
+.user-avatar-wrap { width: 42px; height: 42px; border-radius: 50%; padding: 3px; background: linear-gradient(135deg, #f72585, #7b2cbf); cursor: pointer; transition: transform 0.3s; }
+.user-avatar-wrap:hover { transform: scale(1.05); }
+.trendy-avatar { width: 100%; height: 100%; border-radius: 50%; border: 2px solid #fff; object-fit: cover; }
+.custom-dropdown { border-radius: 16px; padding: 10px; box-shadow: 0 10px 40px rgba(0,0,0,0.1); }
+.dropdown-header { padding: 10px 15px; border-bottom: 1px solid #eee; margin-bottom: 5px; display: flex; flex-direction: column; gap: 5px; }
+.role-badge { font-size: 12px; color: #f72585; background: rgba(247,37,133,0.1); padding: 2px 8px; border-radius: 10px; width: fit-content; }
+.login-btn { font-weight: bold; background: linear-gradient(135deg, #7b2cbf, #f72585); border: none; color: white;}
 
-/* 详情页主体样式 */
-.main-content { max-width: 1200px; margin: 0 auto; }
-.product-intro { display: flex; background: #fff; padding: 30px; border-radius: 12px; gap: 40px; margin-bottom: 20px; box-shadow: 0 1px 5px rgba(0,0,0,0.05);}
-.image-preview { width: 400px; height: 400px; border: 1px solid #eee; border-radius: 8px; overflow: hidden; flex-shrink: 0;}
-.main-img { width: 100%; height: 100%; }
+.main-content { max-width: 1200px; margin: 0 auto; width: 100%; box-sizing: border-box; flex: 1; }
+.trendy-panel { background: #fff; border-radius: 24px; box-shadow: 0 8px 30px rgba(0,0,0,0.03); margin-bottom: 25px; }
+
+.product-intro { display: flex; padding: 35px; gap: 40px;}
+.image-preview { width: 420px; height: 420px; border-radius: 20px; overflow: hidden; flex-shrink: 0; box-shadow: 0 10px 30px rgba(0,0,0,0.08); background: #f8f9fa;}
+.main-img { width: 100%; height: 100%; transition: transform 0.5s; cursor: crosshair;}
+.main-img:hover { transform: scale(1.05); }
 .item-info { flex-grow: 1; display: flex; flex-direction: column;}
-.title { font-size: 22px; font-weight: bold; color: #333; line-height: 1.4; margin-top: 0; }
-.ip-tag { color: #666; margin-bottom: 20px; font-size: 14px;}
-.price-panel { background: #fff5f0; padding: 20px; border-radius: 8px; margin-bottom: auto; }
-.price-row { display: flex; align-items: baseline; margin-bottom: 10px; }
-.label { color: #999; width: 80px; font-size: 14px; }
-.current-price { color: #ff5000; font-size: 32px; font-weight: bold; }
-.old-price { color: #999; text-decoration: line-through; }
-.sales-info { margin-top: 15px; font-size: 13px; color: #666; }
-.sales-info span { margin-right: 15px; }
-.action-panel { display: flex; gap: 20px; margin-top: 30px;}
-.buy-btn { width: 180px; font-size: 16px; font-weight: bold; height: 50px;}
-.product-details { background: #fff; padding: 20px 30px 40px; border-radius: 12px; min-height: 400px; box-shadow: 0 1px 5px rgba(0,0,0,0.05);}
-.desc-content { padding: 20px; line-height: 1.8; color: #444; font-size: 15px; background: #fafafa; border-radius: 8px; border: 1px solid #eee;}
-.review-list { padding: 10px 20px; }
-.review-item { margin-bottom: 15px; }
-.review-header { display: flex; align-items: center; gap: 15px; margin-bottom: 10px; }
-.reviewer-name { font-weight: bold; color: #333; font-size: 14px; }
-.review-time { color: #999; font-size: 12px; margin-left: auto; }
-.review-content { padding-left: 47px; color: #444; line-height: 1.6; font-size: 14px; }
-.recommend-section { background: #fff; padding: 20px 30px 40px; border-radius: 12px; margin-top: 20px; box-shadow: 0 1px 5px rgba(0,0,0,0.05);}
-.section-title { font-size: 18px; color: #333; border-bottom: 2px solid #ff5000; padding-bottom: 10px; display: flex; align-items: center; margin-bottom: 20px; width: max-content;}
-.rec-card { border: none; cursor: pointer; transition: transform 0.2s; background: #fafafa;}
-.rec-card:hover { transform: translateY(-5px); box-shadow: 0 6px 16px rgba(0,0,0,0.1) !important; }
-.rec-img { width: 100%; height: 160px; border-radius: 4px; }
-.rec-info { padding-top: 10px; }
-.rec-title { font-size: 13px; color: #333; margin: 0 0 5px 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.rec-price { color: #ff5000; font-weight: bold; font-size: 16px; margin: 0; }
+.title { font-size: 26px; font-weight: 900; color: #1a1a1a; line-height: 1.4; margin-top: 0; letter-spacing: -0.5px;}
+.ip-tag { color: #666; margin-bottom: 25px; font-size: 14px; font-weight: 600;}
+.price-panel { background: linear-gradient(135deg, #fffafc, #fff0f5); padding: 25px; border-radius: 16px; margin-bottom: auto; border: 1px solid rgba(247, 37, 133, 0.1); }
+.price-row { display: flex; align-items: baseline; margin-bottom: 12px; }
+.label { color: #888; width: 85px; font-size: 14px; font-weight: 600;}
+.current-price { color: #f72585; font-size: 38px; font-weight: 900; letter-spacing: -1px;}
+.currency { font-size: 18px; margin-right: 4px;}
+.old-price { color: #999; text-decoration: line-through; font-size: 16px; font-weight: 600;}
+.sales-info { margin-top: 20px; font-size: 13px; color: #7b2cbf; font-weight: 600; display: flex; gap: 20px;}
 
-/* 购物车抽屉样式 */
+.action-panel { display: flex; gap: 20px; margin-top: 35px;}
+.buy-btn { width: 180px; font-size: 16px; font-weight: 800; height: 54px; border-radius: 27px; border: none; transition: 0.3s; }
+.cart-add-btn { background: #f0f2f5; color: #333; }
+.cart-add-btn:hover { background: #e4e6eb; transform: translateY(-2px); }
+.buy-now-btn { background: linear-gradient(135deg, #7b2cbf, #f72585); color: #fff; box-shadow: 0 6px 20px rgba(247, 37, 133, 0.3); }
+.buy-now-btn:hover { transform: translateY(-2px); box-shadow: 0 8px 25px rgba(247, 37, 133, 0.4); }
+.fav-btn { height: 54px; border-radius: 27px; font-weight: 800; font-size: 15px; width: 140px; margin-left: 10px; border: 2px solid #eee; transition: 0.3s; color: #666;}
+.fav-btn:hover { border-color: #f72585; color: #f72585; background: transparent; }
+.active-fav { color: #fff; background: #f72585; border-color: #f72585; }
+.active-fav:hover { color: #fff; background: #d81b60; border-color: #d81b60; }
+
+.product-details { padding: 30px 40px; min-height: 400px; }
+.desc-content { padding: 30px; line-height: 1.8; color: #444; font-size: 15px; background: #fafafa; border-radius: 16px; border: 1px dashed #ddd;}
+.review-list { padding: 10px 10px; }
+.review-item { margin-bottom: 20px; }
+.review-header { display: flex; align-items: center; gap: 15px; margin-bottom: 12px; }
+.reviewer-name { font-weight: 800; color: #1a1a1a; font-size: 14px; }
+.review-time { color: #999; font-size: 12px; margin-left: auto; font-weight: 600;}
+.review-content { padding-left: 51px; color: #444; line-height: 1.7; font-size: 14px; font-weight: 500;}
+
+.recommend-section { padding: 30px 40px; margin-top: 25px; }
+.section-title { font-size: 20px; color: #1a1a1a; padding-bottom: 15px; display: flex; align-items: center; margin-bottom: 25px; font-weight: 900;}
+
+.trendy-card { background: #fff; border-radius: 16px; overflow: hidden; cursor: pointer; transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275); position: relative; box-shadow: 0 4px 15px rgba(0,0,0,0.03); border: 1px solid #f0f0f0;}
+.trendy-card:hover { transform: translateY(-8px); box-shadow: 0 20px 40px rgba(123, 44, 191, 0.12); border-color: transparent;}
+.rec-img { width: 100%; height: 180px; }
+.rec-info { padding: 15px; }
+.rec-title { font-size: 14px; color: #1a1a1a; margin: 0 0 8px 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 800;}
+.rec-price { color: #f72585; font-weight: 900; font-size: 18px; margin: 0; }
+
+:deep(.el-tabs__item) { font-size: 16px; height: 50px; line-height: 50px; font-weight: 600; color: #888;}
+:deep(.el-tabs__item.is-active) { color: #f72585; font-weight: 900; }
+:deep(.el-tabs__active-bar) { background-color: #f72585; height: 3px; border-radius: 3px;}
+
+.mall-footer { background: #1a1d24; color: #a0a5b0; margin-top: auto; padding-top: 50px; }
+.footer-content { max-width: 1200px; margin: 0 auto; display: flex; justify-content: space-between; padding: 0 20px 40px; border-bottom: 1px solid #2d313b; }
+.footer-section h4 { color: #fff; font-size: 18px; margin-bottom: 20px; font-weight: 600; letter-spacing: 1px; }
+.footer-section p { margin-bottom: 10px; font-size: 14px; line-height: 1.8; transition: color 0.3s; cursor: default; }
+.footer-bottom { text-align: center; padding: 20px 0; font-size: 13px; color: #666; background: #12141a; }
+.trendy-backtop { background: #fff; color: #f72585; box-shadow: 0 10px 30px rgba(0,0,0,0.1); border-radius: 50%; }
+
 .cart-items-wrapper { padding-bottom: 80px; }
 .cart-item { display: flex; align-items: center; gap: 15px; padding: 15px 0; border-bottom: 1px solid #f0f0f0; }
-.cart-img { width: 70px; height: 70px; border-radius: 8px; border: 1px solid #eee; flex-shrink: 0; }
-.cart-item-info { flex-grow: 1; overflow: hidden; }
-.cart-item-name { font-size: 14px; color: #333; margin-bottom: 8px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.cart-item-price { font-size: 16px; font-weight: bold; color: #ff5000; }
-.cart-footer { position: absolute; bottom: 0; left: 0; right: 0; background: #fff; padding: 15px 20px; box-shadow: 0 -2px 10px rgba(0,0,0,0.05); display: flex; justify-content: space-between; align-items: center; }
-.total-box { display: flex; align-items: baseline; }
-.total-price { font-size: 22px; font-weight: bold; color: #ff5000; margin-left: 5px; }
-.checkout-btn { width: 140px; font-weight: bold; border-radius: 25px; }
-
-:deep(.el-tabs__item) { font-size: 16px; height: 50px; line-height: 50px; }
-:deep(.el-tabs__item.is-active) { color: #ff5000; font-weight: bold; }
-:deep(.el-tabs__active-bar) { background-color: #ff5000; }
+.cart-img { width: 75px; height: 75px; border-radius: 12px; }
+.cart-item-info { flex-grow: 1; }
+.cart-item-name { font-size: 14px; font-weight: 800; color: #333; margin-bottom: 8px; }
+.cart-item-price { font-size: 16px; font-weight: 900; color: #f72585; }
+.qty { color: #999; font-size: 12px; font-weight: normal; margin-left: 8px; }
+.cart-footer { position: absolute; bottom: 0; left: 0; right: 0; background: #fff; padding: 15px 25px; box-shadow: 0 -10px 30px rgba(0,0,0,0.05); display: flex; justify-content: space-between; align-items: center; }
+.total-price { font-size: 26px; font-weight: 900; color: #f72585; }
+.checkout-btn { background: linear-gradient(135deg, #7b2cbf, #f72585); color: #fff; border: none; padding: 12px 30px; border-radius: 30px; font-weight: 800; box-shadow: 0 4px 15px rgba(247, 37, 133, 0.3); transition: 0.3s; }
+.checkout-btn:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(247, 37, 133, 0.5); }
 </style>

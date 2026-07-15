@@ -7,34 +7,21 @@ import lombok.Data;
 import java.math.BigDecimal;
 import java.util.Date;
 
+/**
+ * 潮玩商品实体类
+ */
 @Data
 @TableName("biz_toy_item")
 public class ToyItem {
-    // 告诉 MyBatis-Plus 主键是自增的
     @TableId(type = IdType.AUTO)
     private Long id;
-    private String name;
-    private String ipSeries;
-    private BigDecimal issuePrice;
-    private java.math.BigDecimal currentPrice;
-    private Integer status;
-    private java.util.Date createTime;
 
-    // 🌟 加上这行：映射数据库里的 image_url 字段
-    private String imageUrl;
-
-    // 如果你没有用 @Data 注解，记得顺手生成一下 imageUrl 的 getter 和 setter 哦！
-    public String getImageUrl() {
-        return imageUrl;
-    }
-
-    public void setImageUrl(String imageUrl) {
-        this.imageUrl = imageUrl;
-    }
-    // 🌟 新增：商品详细长文本简介
-    private String description;
-
-    public String getDescription() { return description; }
-    public void setDescription(String description) { this.description = description; }
+    private String name;            // 潮玩名称
+    private String ipSeries;        // 归属IP系列
+    private BigDecimal issuePrice;  // 官方发行价
+    private BigDecimal currentPrice;// 二手流转价
+    private Integer status;         // 商品状态 (0:下架, 1:上架)
+    private Date createTime;        // 入库时间
+    private String imageUrl;        // 商品首图链接
+    private String description;     // 商品详尽描述
 }
-

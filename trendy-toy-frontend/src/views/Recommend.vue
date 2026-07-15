@@ -90,14 +90,20 @@
         </div>
       </template>
     </el-drawer>
-
   </div>
 </template>
 
 <script setup>
 import { ref, computed, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
-import axios from 'axios'
+import { 
+  getRealTimeRecommendations, 
+  getToyList, 
+  getCartList, 
+  deleteCartItem, 
+  checkoutCart, 
+  recordUserBehavior 
+} from '@/api'
 import { ShoppingCart, Star, Refresh, Delete } from '@element-plus/icons-vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
 
@@ -111,7 +117,6 @@ const currentUserRole = ref(currentUser ? currentUser.role : 'USER')
 const recommendList = ref([])
 const loading = ref(false)
 
-// 🌟 购物车状态
 const cartVisible = ref(false)
 const cartList = ref([])
 
@@ -119,10 +124,12 @@ const cartTotal = computed(() => {
   return cartList.value.reduce((sum, item) => sum + (item.price * item.quantity), 0)
 })
 
-// 🌟 购物车逻辑
+/**
+ * 校验登录态并开启购物车视图
+ */
 const openCartDrawer = async () => {
   if (!currentUserId.value) {
-    ElMessage.warning('请先登录查看购物车！')
+    ElMessage.warning('请登录以查看购物车')
     router.push('/login')
     return
   }
@@ -130,67 +137,71 @@ const openCartDrawer = async () => {
   fetchCartList()
 }
 
-const fetchCartList = async () => {
-  try {
-    const res = await axios.get(`http://localhost:8080/api/cart/list/${currentUserId.value}`)
-    cartList.value = res.data || []
-  } catch (error) {
-    console.error('获取购物车失败', error)
-  }
+/**
+ * 获取购物车列表详情
+ */
+const fetchCartList = async () => { 
+  try { 
+    const res = await getCartList(currentUserId.value)
+    cartList.value = res || [] 
+  } catch (e) {
+    console.error(e)
+  } 
 }
 
-const removeCartItem = async (cartId) => {
-  try {
-    await axios.delete(`http://localhost:8080/api/cart/remove/${cartId}`)
-    ElMessage.success('已移除')
-    fetchCartList()
-  } catch (error) {
-    ElMessage.error('移除失败')
-  }
+/**
+ * 移除购物车中指定的单项商品
+ * @param {number} cartId 购物车关联项ID
+ */
+const removeCartItem = async (cartId) => { 
+  try { 
+    await deleteCartItem(cartId)
+    fetchCartList() 
+  } catch (e) {
+    console.error(e)
+  } 
 }
 
+/**
+ * 购物车一键结算生成交易订单
+ */
 const handleCheckout = () => {
   if (cartList.value.length === 0) return
-  ElMessageBox.confirm(
-    `您的订单总金额为 ￥${cartTotal.value.toFixed(2)}，确认支付吗？`,
-    '微信安全支付',
-    { confirmButtonText: '确认支付', cancelButtonText: '取消', type: 'warning' }
-  ).then(async () => {
+  ElMessageBox.confirm(`共计 ￥${cartTotal.value.toFixed(2)}，是否确认交易？`, '时空交易网络', { type: 'warning' }).then(async () => {
     try {
-      const res = await axios.post(`http://localhost:8080/api/order/checkout/${currentUserId.value}`)
-      if (typeof res.data === 'string' && res.data.includes('失败')) {
-        ElMessage.error(res.data)
-      } else {
-        ElMessage.success('🎉 支付成功！真实交易订单已生成！')
+      const res = await checkoutCart(currentUserId.value)
+      if (typeof res === 'string' && res.includes('失败')) {
+        ElMessage.error(res)
+      } else { 
+        ElMessage.success('交易成功')
         cartVisible.value = false
-        setTimeout(() => {
-          router.push('/profile')
-        }, 1000)
+        router.push('/profile') 
       }
     } catch (error) {
-      ElMessage.error('支付请求失败，请检查后端网络！')
+      console.error(error)
     }
   }).catch(() => {})
 }
 
-// 推荐核心逻辑
+/**
+ * 调用多级推荐算法召回商品列表
+ */
 const fetchRecommendations = async () => {
   loading.value = true
   try {
-    if (currentUserId.value) {
-      const res = await axios.get(`http://localhost:8080/api/recommend/user/${currentUserId.value}`)
-      recommendList.value = res.data || []
-    } 
-    else {
-      const res = await axios.get('http://localhost:8080/api/toy/list', {
-        params: { page: 1, size: 12, sortBy: 'random' } 
-      })
-      recommendList.value = res.data.records || []
+    if (currentUserId.value) { 
+      const res = await getRealTimeRecommendations(currentUserId.value)
+      recommendList.value = res || [] 
+    } else { 
+      const res = await getToyList({ page: 1, size: 12, sortBy: 'random' })
+      recommendList.value = res.records || [] 
     }
   } catch (error) {
-    console.error('拉取推荐失败', error)
-  } finally {
-    setTimeout(() => { loading.value = false }, 500)
+    console.error(error)
+  } finally { 
+    setTimeout(() => { 
+      loading.value = false 
+    }, 500) 
   }
 }
 
@@ -199,23 +210,29 @@ const openNewTab = (path) => {
   window.open(routeUrl.href, '_blank')
 }
 
+/**
+ * 跳转至详情页并异步上报用户浏览行为埋点
+ * @param {number} id 商品主键ID
+ */
 const goToDetail = async (id) => {
-  if (currentUserId.value) {
-    try {
-      await axios.post('http://localhost:8080/api/behavior/record', {
-        userId: currentUserId.value,
-        itemId: id,
+  if (currentUserId.value) { 
+    try { 
+      await recordUserBehavior({ 
+        userId: currentUserId.value, 
+        itemId: id, 
         behaviorType: 1 
-      })
+      }) 
     } catch (e) {
-      console.log('埋点静默失败，不影响跳转')
-    }
+      console.error(e)
+    } 
   }
-  const routeUrl = router.resolve({ path: `/item/${id}` })
-  window.open(routeUrl.href, '_blank')
+  window.open(router.resolve({ path: `/item/${id}` }).href, '_blank')
 }
 
-const logout = () => { localStorage.removeItem('currentUser'); window.location.reload() }
+const logout = () => { 
+  localStorage.removeItem('currentUser')
+  window.location.reload() 
+}
 
 onMounted(() => {
   fetchRecommendations()
@@ -238,7 +255,6 @@ onMounted(() => {
 .user-dropdown:hover { background: #f5f5f5; }
 .username { font-weight: bold; color: #333; font-size: 14px; }
 
-/* 推荐瀑布流样式 */
 .recommend-body { max-width: 1400px; margin: 40px auto; padding: 0 20px; }
 .feed-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 30px; }
 .feed-title { font-size: 24px; color: #333; margin: 0; display: flex; align-items: center; gap: 10px; }
@@ -254,7 +270,6 @@ onMounted(() => {
 .card-footer { display: flex; align-items: center; justify-content: space-between; }
 .price { color: #ff5000; font-weight: 900; font-size: 22px; }
 
-/* 购物车抽屉样式 */
 .cart-items-wrapper { padding-bottom: 80px; }
 .cart-item { display: flex; align-items: center; gap: 15px; padding: 15px 0; border-bottom: 1px solid #f0f0f0; }
 .cart-img { width: 70px; height: 70px; border-radius: 8px; border: 1px solid #eee; flex-shrink: 0; }

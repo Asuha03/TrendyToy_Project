@@ -6,14 +6,17 @@ import com.baomidou.mybatisplus.annotation.TableName;
 import lombok.Data;
 import java.util.Date;
 
-@Data // 自动生成 Getter 和 Setter
+/**
+ * 购物车实体类
+ */
+@Data
 @TableName("biz_cart")
 public class Cart {
     @TableId(type = IdType.AUTO)
     private Long id;
 
-    private Long userId;     // 谁买的
-    private Long itemId;     // 买的啥
-    private Integer quantity;// 买几个
-    private Date createTime; // 加入时间
+    private Long userId;     // 关联用户ID
+    private Long itemId;     // 关联商品ID
+    private Integer quantity;// 加购数量
+    private Date createTime; // 首次加购时间
 }

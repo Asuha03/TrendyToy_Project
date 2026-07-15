@@ -1,21 +1,31 @@
+# 服务器配置
 server:
-  port: 8080 # 后端服务运行在 8080 端口
+  port: 8080
 
+# Spring Boot 核心配置
 spring:
+  # 数据源配置
   datasource:
     driver-class-name: com.mysql.cj.jdbc.Driver
-    # 这里的密码 123456 对应你之前设置的本地 MySQL 密码
     url: jdbc:mysql://localhost:3306/trendy_toy_market?useUnicode=true&characterEncoding=UTF-8&serverTimezone=Asia/Shanghai
     username: root
     password: 123456
-  
-  # Redis 配置 (为后续高并发推送做准备)
+
+  # Redis 缓存配置
   data:
     redis:
       host: localhost
       port: 6379
 
+  # Jackson 序列化配置 (统一前后端时间传输格式)
+  jackson:
+    date-format: yyyy-MM-dd HH:mm:ss
+    time-zone: GMT+8
+
+# MyBatis-Plus 框架配置
 mybatis-plus:
   configuration:
-    map-underscore-to-camel-case: true # 开启驼峰命名自动映射
-    log-impl: org.apache.ibatis.logging.stdout.StdOutImpl # 在控制台打印 SQL，方便调试
+    # 开启驼峰命名自动映射 (如 create_time -> createTime)
+    map-underscore-to-camel-case: true
+    # 控制台输出 SQL 执行明细，便于开发调试
+    log-impl: org.apache.ibatis.logging.stdout.StdOutImpl

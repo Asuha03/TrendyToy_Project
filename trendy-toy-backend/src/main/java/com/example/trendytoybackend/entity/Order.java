@@ -7,15 +7,19 @@ import lombok.Data;
 import java.math.BigDecimal;
 import java.util.Date;
 
+/**
+ * 交易订单主表实体类
+ */
 @Data
 @TableName("biz_order")
 public class Order {
     @TableId(type = IdType.AUTO)
     private Long id;
-    private String orderNo;       // 订单流水号
-    private Long userId;          // 购买人
-    private BigDecimal totalAmount; // 订单总计金额
-    private Integer status;       // 状态: 0待付款, 1已付款...
-    private Date createTime;
-    private Date payTime;         // 支付时间
+
+    private String orderNo;         // 唯一订单流水号
+    private Long userId;            // 归属买家ID
+    private BigDecimal totalAmount; // 订单总金额
+    private Integer status;         // 订单生命周期状态 (0:待支付, 1:待发货, 2:已发货, 3:已完成)
+    private Date createTime;        // 创单时间
+    private Date payTime;           // 支付时间
 }
