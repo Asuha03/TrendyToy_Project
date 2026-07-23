@@ -63,7 +63,7 @@
         <el-col :span="6" v-for="toy in recommendList" :key="toy.id" style="margin-bottom: 30px;">
           <div class="trendy-card" @click="goToDetail(toy.id)">
             <div class="img-container">
-              <el-image :src="getFastImage(toy.imageUrl)" fit="cover" lazy class="toy-img">
+              <el-image :src="toy.imageUrl" fit="cover" lazy class="toy-img" referrerpolicy="no-referrer">
                 <template #placeholder>
                   <div style="display:flex; flex-direction:column; justify-content:center; align-items:center; width:100%; height:100%; background:#f8f9fa; color:#ccc;">
                     <el-icon class="is-loading" style="font-size: 24px; color: #f72585; margin-bottom: 8px;"><Loading /></el-icon>
@@ -119,7 +119,7 @@
     <el-drawer v-model="cartVisible" title="🛒 灵感储备库" size="420px" :with-header="true">
       <div v-if="cartList.length > 0" class="cart-items-wrapper">
         <div v-for="item in cartList" :key="item.cartId" class="cart-item">
-          <el-image :src="item.imageUrl" fit="cover" class="cart-img" />
+          el-image :src="item.imageUrl" fit="cover" class="cart-img" referrerpolicy="no-referrer"
           <div class="cart-item-info">
             <div class="cart-item-name" :title="item.name">{{ item.name }}</div>
             <div class="cart-item-price">￥{{ item.price }} <span class="qty">x {{ item.quantity }}</span></div>
@@ -149,7 +149,7 @@ import {
   checkoutCart, 
   recordUserBehavior 
 } from '@/api'
-import { ShoppingCart, Star, Refresh, Delete, DataLine } from '@element-plus/icons-vue'
+import { ShoppingCart, Star, Refresh, Delete, DataLine, Loading, PictureRounded } from '@element-plus/icons-vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
 
 const router = useRouter()
@@ -163,25 +163,6 @@ const loading = ref(false)
 const cartVisible = ref(false)
 const cartList = ref([])
 
-/**
- * 图像地址解析与自适应网络压缩策略
- * @param {string} url 原始图像资源链接
- * @returns {string} 处理完成的高可用图像物理链接
- */
-const getFastImage = (url) => {
-  if (!url) return 'https://cube.elemecdn.com/e/fd/0fc7d20532fdaf769a25683617711png.png'
-  if (!url.includes('amazon.com')) return url
-  
-  try {
-    let cleanUrl = url.replace(/\._[A-Za-z0-9_]+_\.(jpg|jpeg|png)$/i, '.$1')
-    const lastDotIndex = cleanUrl.lastIndexOf('.')
-    if (lastDotIndex === -1) return cleanUrl
-    
-    return cleanUrl.substring(0, lastDotIndex) + '._SL400_' + cleanUrl.substring(lastDotIndex)
-  } catch (e) {
-    return url
-  }
-}
 
 const cartTotal = computed(() => cartList.value.reduce((sum, item) => sum + (item.price * item.quantity), 0))
 

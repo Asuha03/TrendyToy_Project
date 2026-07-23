@@ -33,7 +33,7 @@
     <div class="main-content" v-if="toy">
       <div class="product-intro trendy-panel">
         <div class="image-preview">
-          <el-image :src="toy.imageUrl" fit="cover" class="main-img" />
+          <el-image :src="toy.imageUrl" fit="cover" class="main-img" referrerpolicy="no-referrer" />
         </div>
         
         <div class="item-info">
@@ -97,7 +97,7 @@
         <el-row :gutter="24" v-if="recommendList.length > 0">
           <el-col :span="4" v-for="rec in recommendList" :key="rec.id">
             <div class="trendy-card mini-card" @click="goToDetail(rec.id)">
-              <el-image :src="rec.imageUrl" class="rec-img" fit="cover" lazy />
+              <el-image :src="rec.imageUrl" class="rec-img" fit="cover" lazy referrerpolicy="no-referrer" />
               <div class="rec-info">
                 <p class="rec-title" :title="rec.name">{{ rec.name }}</p>
                 <p class="rec-price">￥{{ rec.currentPrice }}</p>
@@ -123,7 +123,7 @@
     <el-drawer v-model="cartVisible" title="🛒 灵感储备库" size="420px" :with-header="true">
       <div v-if="cartList.length > 0" class="cart-items-wrapper">
         <div v-for="item in cartList" :key="item.cartId" class="cart-item">
-          <el-image :src="item.imageUrl" fit="cover" class="cart-img" />
+          el-image :src="item.imageUrl" fit="cover" class="cart-img" referrerpolicy="no-referrer"
           <div class="cart-item-info">
             <div class="cart-item-name" :title="item.name">{{ item.name }}</div>
             <div class="cart-item-price">￥{{ item.price }} <span class="qty">x {{ item.quantity }}</span></div>
@@ -191,6 +191,7 @@ const checkFavoriteStatus = async () => {
     console.error(e)
   }
 }
+
 
 /**
  * 切换收藏状态，并异步记录用户兴趣收藏行为埋点 (behaviorType: 2)
@@ -359,6 +360,7 @@ onMounted(() => loadPageData(route.params.id))
 </script>
 
 <style scoped>
+/* 保持原有优秀样式不变 */
 .detail-container { 
   background-color: #f8f9fa; 
   background-image: 

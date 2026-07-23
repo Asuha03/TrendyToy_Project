@@ -24,10 +24,40 @@ export const deleteToy = (id) => {
 }
 
 /**
+ * 评论相关 API
+ */
+export const getToyComments = (itemId) => {
+  return request.get('/api/toy/comments', { params: { itemId } })
+}
+
+export const addComment = (data) => {
+  return request.post('/api/comment/add', data)
+}
+
+/**
+ * 收藏相关 API
+ */
+export const checkFavorite = (params) => {
+  return request.get('/api/favorite/check', { params })
+}
+
+export const toggleFavorite = (params) => {
+  return request.post(`/api/favorite/toggle?userId=${params.userId}&itemId=${params.itemId}`)
+}
+
+export const getFavoriteList = (userId) => {
+  return request.get(`/api/favorite/list?userId=${userId}`)
+}
+
+/**
  * 购物车相关 API
  */
 export const getCartList = (userId) => {
   return request.get(`/api/cart/list/${userId}`)
+}
+
+export const addToCart = (data) => {
+  return request.post('/api/cart/add', data)
 }
 
 export const deleteCartItem = (cartId) => {
@@ -39,6 +69,14 @@ export const deleteCartItem = (cartId) => {
  */
 export const checkoutCart = (userId) => {
   return request.post(`/api/order/checkout/${userId}`)
+}
+
+export const getOrderList = (userId) => {
+  return request.get(`/api/order/list/${userId}`)
+}
+
+export const confirmReceipt = (orderId) => {
+  return request.post(`/api/order/receive/${orderId}`)
 }
 
 export const getAdminOrderList = () => {
@@ -54,6 +92,10 @@ export const shipOrder = (orderId) => {
  */
 export const getRealTimeRecommendations = (userId) => {
   return request.get(`/api/recommend/user/${userId}`)
+}
+
+export const getSimilarRecommend = (itemId) => {
+  return request.get(`/api/toy/recommend/similar`, { params: { itemId } })
 }
 
 export const recordUserBehavior = (data) => {

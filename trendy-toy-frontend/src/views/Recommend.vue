@@ -49,7 +49,7 @@
         <el-col :span="6" v-for="toy in recommendList" :key="toy.id" style="margin-bottom: 30px;">
           <el-card shadow="hover" class="toy-card" @click="goToDetail(toy.id)">
             <div class="img-container">
-              <el-image :src="toy.imageUrl" fit="cover" lazy class="toy-img" />
+              <el-image :src="toy.imageUrl" fit="cover" lazy class="toy-img" referrerpolicy="no-referrer" />
             </div>
             <div class="toy-info">
               <h4 class="toy-name" :title="toy.name">{{ toy.name }}</h4>
@@ -68,7 +68,7 @@
     <el-drawer v-model="cartVisible" title="🛒 我的购物车" size="420px" :with-header="true">
       <div v-if="cartList.length > 0" class="cart-items-wrapper">
         <div v-for="item in cartList" :key="item.cartId" class="cart-item">
-          <el-image :src="item.imageUrl" fit="cover" class="cart-img" />
+          <el-image :src="item.imageUrl" fit="cover" class="cart-img" referrerpolicy="no-referrer" />
           <div class="cart-item-info">
             <div class="cart-item-name" :title="item.name">{{ item.name }}</div>
             <div class="cart-item-price">￥{{ item.price }} <span style="color:#999;font-size:12px;margin-left:8px;">x {{ item.quantity }}</span></div>
@@ -136,6 +136,8 @@ const openCartDrawer = async () => {
   cartVisible.value = true
   fetchCartList()
 }
+
+
 
 /**
  * 获取购物车列表详情

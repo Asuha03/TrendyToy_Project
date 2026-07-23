@@ -102,7 +102,7 @@
               <el-table-column prop="id" label="商品ID" width="100" />
               <el-table-column label="主图" width="120">
                 <template #default="scope">
-                  <el-image :src="scope.row.imageUrl" style="width: 50px; height: 50px" fit="cover" />
+                  <el-image :src="scope.row.imageUrl" style="width: 50px; height: 50px" fit="cover" referrerpolicy="no-referrer" />
                 </template>
               </el-table-column>
               <el-table-column prop="name" label="商品名称" min-width="200" />
@@ -213,8 +213,8 @@
               <el-col :span="12">
                 <el-card shadow="never" class="chart-box">
                   <div class="box-head">
-                    <h3>🕷️ 用户价值能力雷达</h3>
-                    <el-tag effect="dark" type="danger" round>{{ personaData.valueLevel }}</el-tag>
+                    <h3 class="box-title">🕷️ 用户价值能力雷达</h3>
+                    <el-tag effect="dark" type="danger" class="header-status-tag" round>{{ personaData.valueLevel }}</el-tag>
                   </div>
                   <div ref="radarChartRef" style="height: 350px; width: 100%;"></div>
                 </el-card>
@@ -246,14 +246,16 @@
               <el-col :span="24">
                 <el-card shadow="never" class="chart-box">
                   <div class="box-head" style="margin-bottom: 20px;">
-                    <h3>🎁 算法定向推送商品预览 (猜该买家喜欢)</h3>
-                    <el-tag type="warning" effect="plain" round>混合协同过滤推荐</el-tag>
+                    <h3 class="box-title">🎁 算法定向推送商品预览 (猜该买家喜欢)</h3>
+                    <el-tag type="warning" effect="plain" class="header-status-tag" round>混合协同过滤推荐</el-tag>
                   </div>
                   
                   <el-row :gutter="20" v-if="userRecommendations.length > 0">
                     <el-col :span="4" v-for="toy in userRecommendations.slice(0, 6)" :key="toy.id">
                       <el-card shadow="hover" class="rec-card" @click="goToDetail(toy.id)" :body-style="{ padding: '10px' }">
-                        <el-image :src="toy.imageUrl" fit="cover" class="rec-img" />
+                        <div class="rec-img-wrapper">
+                          <el-image :src="toy.imageUrl" fit="contain" class="rec-img" referrerpolicy="no-referrer" />
+                        </div>
                         <div class="rec-info">
                           <div class="rec-title" :title="toy.name">{{ toy.name }}</div>
                           <div class="rec-price">￥{{ toy.currentPrice }}</div>
@@ -274,7 +276,7 @@
         <el-dialog v-model="orderDetailVisible" title="📦 订单包含的商品" width="450px">
           <div v-if="currentOrderItems.length > 0">
             <div v-for="item in currentOrderItems" :key="item.id" class="order-item-detail clickable-item" @click="goToDetail(item.itemId)">
-              <el-image :src="item.itemImage" fit="cover" class="order-item-img" />
+              <el-image :src="item.itemImage" fit="cover" class="order-item-img" referrerpolicy="no-referrer" />
               <div class="order-item-info">
                 <div class="order-item-name">{{ item.itemName }}</div>
                 <div class="order-item-price">￥{{ item.itemPrice }} <span class="order-item-qty">x {{ item.quantity }}</span></div>
@@ -288,7 +290,7 @@
 </template>
 
 <script setup>
-import { ref, computed, onMounted, nextTick } from 'vue'
+import { ref, computed, onMounted, nextTick, onBeforeUnmount } from 'vue'
 import { useRouter } from 'vue-router'
 import {
   getToyList,
@@ -315,6 +317,29 @@ const currentPage = ref(1)
 const productDialogVisible = ref(false)
 const dialogType = ref('add')
 const currentProduct = ref({ name: '', ipSeries: '', currentPrice: 0, imageUrl: '' })
+
+// 图表实例全局钩子，用于防内存泄漏和图表销毁
+let pieChartInstance = null
+let lineChartInstance = null
+let radarChartInstance = null
+
+/**
+ * 清除并销毁所有现存的图表实例
+ */
+const disposeAllCharts = () => {
+  if (pieChartInstance) {
+    pieChartInstance.dispose()
+    pieChartInstance = null
+  }
+  if (lineChartInstance) {
+    lineChartInstance.dispose()
+    lineChartInstance = null
+  }
+  if (radarChartInstance) {
+    radarChartInstance.dispose()
+    radarChartInstance = null
+  }
+}
 
 /**
  * 分页拉取平台商品列表
@@ -462,15 +487,22 @@ const fetchUserPersona = async () => {
 }
 
 /**
- * 初始化用户综合价值雷达图
+ * 初始化用户综合价值雷达图 (增加防冲突安全销毁)
  */
 const initRadarChart = () => {
   if (!radarChartRef.value || !personaData.value) return
   
-  let myChart = echarts.getInstanceByDom(radarChartRef.value)
-  if (myChart) myChart.dispose()
+  // 核心修复 1：安全清理，防 DOM 销毁后实例依然盘踞
+  if (radarChartInstance) {
+    radarChartInstance.dispose()
+    radarChartInstance = null
+  }
 
-  myChart = echarts.init(radarChartRef.value)
+  // 保证容器 DOM 完全渲染再挂载
+  const chartDom = radarChartRef.value
+  if (!chartDom) return
+
+  radarChartInstance = echarts.init(chartDom)
   const option = {
     tooltip: {},
     radar: {
@@ -479,7 +511,7 @@ const initRadarChart = () => {
         { name: '消费频次 (F)', max: 100 },
         { name: '氪金能力 (M)', max: 100 }
       ],
-      axisName: { color: '#fff', backgroundColor: '#666', borderRadius: 3, padding: [3, 5] },
+      axisName: { color: '#333', backgroundColor: '#f0f2f5', borderRadius: 3, padding: [3, 5] },
       splitArea: { areaStyle: { color: ['#f4f6f9', '#fff'] } }
     },
     series: [{
@@ -493,23 +525,37 @@ const initRadarChart = () => {
       }]
     }]
   }
-  myChart.setOption(option)
+  radarChartInstance.setOption(option)
 }
 
 /**
- * 导航菜单切换调度
+ * 导航菜单切换调度 (修复切换白屏核心：每次切换销毁残留，延迟重新实例化)
  */
 const handleMenuSelect = (index) => {
   activeMenu.value = index
+  
+  // 切换菜单时，必须彻底销毁旧实例，防止内存污染
+  disposeAllCharts()
+
   if (index === 'orders') loadAdminOrders()
   else if (index === 'products') loadProducts()
-  else if (index === 'personas') loadUsersForPersona() 
+  else if (index === 'personas') {
+    loadUsersForPersona()
+    // 如果之前选了人，切回来时异步重新绘制雷达图
+    if (selectedUserId.value && personaData.value) {
+      nextTick(() => {
+        setTimeout(() => {
+          initRadarChart()
+        }, 150)
+      })
+    }
+  }
   else if (index === 'dashboard') {
     nextTick(() => { 
       setTimeout(() => { 
         initPieChart()
         initLineChart() 
-      }, 100) 
+      }, 150) 
     })
   }
 }
@@ -523,8 +569,11 @@ const stats = ref({ userCount: 0, itemCount: 0, commentCount: 0, orderCount: 0, 
  */
 const initPieChart = () => {
   if (!pieChartRef.value || stats.value.pieData.length === 0) return
-  const myChart = echarts.init(pieChartRef.value)
-  myChart.setOption({
+  
+  if (pieChartInstance) pieChartInstance.dispose()
+  
+  pieChartInstance = echarts.init(pieChartRef.value)
+  pieChartInstance.setOption({
     tooltip: { trigger: 'item', formatter: '{a} <br/>{b} : {c}件 ({d}%)' },
     legend: { type: 'scroll', orient: 'vertical', right: '5%', top: 'center' },
     series: [{
@@ -542,8 +591,11 @@ const initPieChart = () => {
  */
 const initLineChart = () => {
   if (!lineChartRef.value || stats.value.lineCategory.length === 0) return
-  const myChart = echarts.init(lineChartRef.value)
-  myChart.setOption({
+  
+  if (lineChartInstance) lineChartInstance.dispose()
+
+  lineChartInstance = echarts.init(lineChartRef.value)
+  lineChartInstance.setOption({
     tooltip: { trigger: 'axis' }, xAxis: { type: 'category', data: stats.value.lineCategory },
     yAxis: { type: 'value', name: '订单数 (笔)' }, grid: { left: '5%', right: '5%', bottom: '10%', containLabel: true },
     series: [{
@@ -575,6 +627,11 @@ onMounted(() => {
     return
   }
   loadDashboardData()
+})
+
+// 核心修复：组件卸载前强制销毁所有 ECharts，严防内存泄露崩溃
+onBeforeUnmount(() => {
+  disposeAllCharts()
 })
 </script>
 
@@ -622,7 +679,26 @@ onMounted(() => {
 .rfm-card { text-align: center; border-radius: 12px; padding: 15px 0; background: #fff; box-shadow: 0 4px 12px rgba(0,0,0,0.02); }
 .rfm-title { font-size: 16px; color: #666; margin-bottom: 10px; font-weight: bold; }
 .rfm-value { font-size: 32px; font-weight: 900; color: #409EFF; font-family: monospace; }
-.box-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; }
+
+/* 核心修复 2：优化头部弹性伸缩盒，防止标签挤折行 */
+.box-head { 
+  display: flex; 
+  justify-content: space-between; 
+  align-items: center; 
+  margin-bottom: 15px; 
+  width: 100%;
+  padding-right: 25px;   /* 👈 核心修复：强行往左挤 25 像素，留出绝对安全的右边距，防止标签贴边裁剪 */
+  box-sizing: border-box; /* 👈 核心修复：确保 padding 不会撑大容器 */
+}
+.box-title {
+  margin: 0;
+  flex-shrink: 0; /* 禁止标题挤压 */
+}
+.header-status-tag {
+  margin-left: auto; /* 强推到右侧 */
+  flex-shrink: 0; /* 禁止标签压缩变形 */
+}
+
 .tags-cloud { display: flex; flex-wrap: wrap; gap: 15px; padding: 20px; background: #f9fbff; border-radius: 12px; min-height: 180px; align-items: center; justify-content: center; }
 .dynamic-tag { font-size: 16px; padding: 12px 20px; border-radius: 20px; box-shadow: 0 2px 8px rgba(0,0,0,0.05); }
 .persona-desc { margin-top: 25px; padding: 20px; background: #fffaf0; border-left: 4px solid #E6A23C; border-radius: 4px; font-size: 14px; color: #666; line-height: 1.8; }
@@ -630,7 +706,23 @@ onMounted(() => {
 
 .rec-card { border: none; cursor: pointer; transition: transform 0.2s; background: #fafafa; border-radius: 8px; }
 .rec-card:hover { transform: translateY(-5px); box-shadow: 0 6px 16px rgba(0,0,0,0.1) !important; }
-.rec-img { width: 100%; height: 140px; border-radius: 6px; }
+
+/* 核心修复 3：增加固定的外包裹区，控制高度防图片比例截断 */
+.rec-img-wrapper {
+  width: 100%;
+  height: 140px;
+  background-color: #f5f5f5;
+  border-radius: 6px;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.rec-img { 
+  width: 100%; 
+  height: 100%; 
+}
+
 .rec-info { padding-top: 10px; }
 .rec-title { font-size: 13px; color: #333; margin: 0 0 5px 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: bold; }
 .rec-price { color: #ff5000; font-weight: bold; font-size: 15px; margin: 0; }
